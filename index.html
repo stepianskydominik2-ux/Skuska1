@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Daily Planner</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-dark: #111827;
+    --text: #111827;
+    --text-inv: #ffffff;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #111827;
+    --green: #10b981;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --purple: #8b5cf6;
+    --red: #ef4444;
+    --radius: 24px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+
+  /* Grid for 1:1 Squares */
+  .square-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .square-card {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    transition: transform 0.15s ease;
+    overflow: hidden;
+  }
+
+  .square-card.interactive {
+    cursor: pointer;
+  }
+  .square-card.interactive:active {
+    transform: scale(0.97);
+  }
+
+  /* Top Left Square: Date */
+  .card-date {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .date-inner {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 68%;
+  }
+
+  .date-top {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  .date-num {
+    font-size: 4.1rem;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Top Right Square: Progress */
+  .card-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .prog-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .prog-pct {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .dots-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: auto 0;
+    padding: 4px 0;
+  }
+
+  .p-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    transition: background 0.25s ease, transform 0.2s ease;
+  }
+
+  .p-dot.filled {
+    background: var(--text);
+    transform: scale(1.08);
+  }
+
+  .prog-empty {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    margin: auto 0;
+  }
+
+  .prog-bottom {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* Middle Section: 2-Week Calendar */
+  .calendar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .cal-month {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    letter-spacing: -0.01em;
+  }
+
+  .cal-nav {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .nav-btn:active {
+    background: var(--border);
+  }
+
+  .weekdays-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .wd {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 6px;
+  }
+
+  .day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+
+  .day-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    border: 1.5px solid transparent;
+    transition: all 0.15s ease;
+  }
+
+  .day-cell.today .day-circle {
+    border-color: var(--text);
+    font-weight: 800;
+  }
+
+  .day-cell.selected .day-circle {
+    background: var(--text);
+    color: var(--text-inv);
+    border-color: var(--text);
+    font-weight: 700;
+  }
+
+  .task-indicator {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text);
+    margin-top: 3px;
+    opacity: 0;
+  }
+
+  .day-cell.has-tasks .task-indicator {
+    opacity: 1;
+  }
+
+  /* Bottom Squares: Add Task & Daily Tasks */
+  .card-add {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .add-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .add-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-daily {
+    background: var(--surface-dark);
+    color: var(--text-inv);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .daily-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+
+  .daily-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-inv);
+  }
+
+  /* Bottom AI Sync Row */
+  .ai-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .ai-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  }
+
+  .ai-btn:active {
+    transform: scale(0.97);
+    background: var(--bg);
+  }
+
+  /* Bottom Sheet Overlay & Panel */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheet-backdrop.open {
+    display: flex;
+  }
+
+  .sheet-panel {
+    background: var(--surface);
+    width: 100%;
+    max-width: 440px;
+    max-height: 86dvh;
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    padding: 12px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    animation: slideUp 0.22s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: #d1d5db;
+    margin: 0 auto 14px;
+    flex-shrink: 0;
+  }
+
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .sheet-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  /* Segmented Control inside Daily Tasks Sheet */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 8px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Checklist Items */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task-item {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .task-item.done {
+    background: #f9fafb;
+    opacity: 0.65;
+  }
+
+  .task-item.done .ti-title {
+    text-decoration: line-through;
+  }
+
+  .ti-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: transparent;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .task-item.done .ti-check {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
+
+  .ti-body {
+    flex: 1;
+  }
+
+  .ti-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+
+  .ti-time {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ti-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+  }
+
+  .cat-skola { background: #fee2e2; color: #b91c1c; }
+  .cat-hpv { background: #dbeafe; color: #1d4ed8; }
+  .cat-praca { background: #fef3c7; color: #b45309; }
+  .cat-mat { background: #ede9fe; color: #6d28d9; }
+  .cat-volno { background: #d1fae5; color: #047857; }
+  .cat-buffer { background: #f3f4f6; color: #374151; }
+
+  .ti-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .ti-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .ti-del {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1rem;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+
+  /* Schedule Timeline View */
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-left: 2px solid var(--border);
+    margin-left: 12px;
+    padding-left: 16px;
+  }
+
+  .tl-block {
+    position: relative;
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+
+  .tl-block::before {
+    content: "";
+    position: absolute;
+    left: -22px;
+    top: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
+  .tl-block.done::before {
+    background: var(--green);
+  }
+
+  /* Form & iOS Wheel Picker */
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+
+  .form-textarea {
+    height: 68px;
+    resize: none;
+  }
+
+  /* iOS Wheel Time Pickers */
+  .time-pickers-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .wheel-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .wheel-box-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .wheel-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 108px;
+  }
+
+  .wheel-highlight {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 36px;
+    height: 36px;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    pointer-events: none;
+  }
+
+  .wheel-col {
+    height: 108px;
+    width: 46px;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .wheel-col::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wheel-item {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .wheel-spacer {
+    height: 36px;
+  }
+
+  .wheel-colon {
+    font-weight: 800;
+    z-index: 2;
+    padding: 0 2px;
+  }
+
+  .primary-btn {
+    width: 100%;
+    background: var(--text);
+    color: var(--text-inv);
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .sync-area {
+    width: 100%;
+    height: 180px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.75rem;
+    background: var(--bg);
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    z-index: 300;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP ROW: 2 Symmetric 1:1 Squares -->
+  <div class="square-grid">
+    <!-- Left Square: Selected Day -->
+    <div class="square-card card-date">
+      <div class="date-inner">
+        <div class="date-top">
+          <span id="selDayName">Sun</span>
+          <span id="selMonthName">Nov</span>
+        </div>
+        <div class="date-num" id="selDayNum">29</div>
+      </div>
+    </div>
+
+    <!-- Right Square: Progress Dots -->
+    <div class="square-card card-progress">
+      <div class="prog-top">
+        <div class="prog-pct" id="progPct">0%</div>
+      </div>
+      <div class="dots-grid" id="dotsGrid"></div>
+      <div class="prog-bottom" id="progRatio">0/0</div>
+    </div>
+  </div>
+
+  <!-- MIDDLE SECTION: Full-Year 2-Week Calendar -->
+  <div class="calendar-card">
+    <div class="cal-header">
+      <div class="cal-month" id="calMonthHeader" onclick="jumpToToday()">Nov/Dec</div>
+      <div class="cal-nav">
+        <button class="nav-btn" onclick="shiftWeeks(-2)" aria-label="Previous 2 weeks">‹</button>
+        <button class="nav-btn" onclick="shiftWeeks(2)" aria-label="Next 2 weeks">›</button>
+      </div>
+    </div>
+    <div class="weekdays-row">
+      <div class="wd">Mo</div>
+      <div class="wd">Tu</div>
+      <div class="wd">We</div>
+      <div class="wd">Th</div>
+      <div class="wd">Fr</div>
+      <div class="wd">Sa</div>
+      <div class="wd">Su</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <!-- BOTTOM ROW: 2 Symmetric 1:1 Squares -->
+  <div class="square-grid">
+    <div class="square-card interactive card-add" onclick="openAddSheet()">
+      <div class="add-icon">+</div>
+      <div class="add-label">Add Task</div>
+    </div>
+
+    <div class="square-card interactive card-daily" onclick="openDailySheet()">
+      <div class="daily-icon">☰</div>
+      <div class="daily-label">Daily Tasks</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM AI SYNC ROW -->
+  <div class="ai-row">
+    <button class="ai-btn" onclick="openExportSheet()">Export AI</button>
+    <button class="ai-btn" onclick="openImportSheet()">Import AI</button>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET 1: DAILY TASKS & SCHEDULE -->
+<div class="sheet-backdrop" id="dailyBackdrop" onclick="closeSheets(event)">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="dailySheetTitle">Sun Nov 29</div>
+    </div>
+    <div class="segmented">
+      <button class="seg-btn active" id="segTasks" onclick="switchDailyTab('tasks')">Tasks</button>
+      <button class="seg-btn" id="segSchedule" onclick="switchDailyTab('schedule')">Schedule</button>
+    </div>
+    <div id="dailyBody"></div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET 2: ADD TASK -->
+<div class="sheet-backdrop" id="addBackdrop" onclick="closeSheets(event)">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Add Task</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Task Name</label>
+      <input type="text" class="form-input" id="inpTitle" placeholder="e.g. [HPV-01] Excel A, B, F">
+    </div>
+
+    <div class="square-grid" style="margin-bottom: 14px;">
+      <div>
+        <label class="form-label">Date (Any day)</label>
+        <input type="date" class="form-input" id="inpDate">
+      </div>
+      <div>
+        <label class="form-label">Block Type</label>
+        <select class="form-select" id="inpCat">
+          <option value="hpv">HPV / GMS</option>
+          <option value="skola">School</option>
+          <option value="mat">MATLAB</option>
+          <option value="praca">Work</option>
+          <option value="volno">Leisure / Sleep</option>
+          <option value="buffer">Buffer / Travel</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Time (From – To)</label>
+      <div class="time-pickers-row">
+        <div class="wheel-box">
+          <div class="wheel-box-title">FROM</div>
+          <div class="wheel-pair">
+            <div class="wheel-highlight"></div>
+            <div class="wheel-col" id="wStartH"></div>
+            <span class="wheel-colon">:</span>
+            <div class="wheel-col" id="wStartM"></div>
+          </div>
+        </div>
+        <div class="wheel-box">
+          <div class="wheel-box-title">TO</div>
+          <div class="wheel-pair">
+            <div class="wheel-highlight"></div>
+            <div class="wheel-col" id="wEndH"></div>
+            <span class="wheel-colon">:</span>
+            <div class="wheel-col" id="wEndM"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tag</label>
+      <input type="text" class="form-input" id="inpTag" placeholder="e.g. HPV 4.0h / MUST">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Note</label>
+      <textarea class="form-textarea" id="inpNote" placeholder="Optional details..."></textarea>
+    </div>
+
+    <button class="primary-btn" onclick="saveNewTask()">Save Task</button>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET 3: AI SYNC (EXPORT / IMPORT) -->
+<div class="sheet-backdrop" id="syncBackdrop" onclick="closeSheets(event)">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="syncTitle">Export AI</div>
+    </div>
+    <textarea class="sync-area" id="syncArea"></textarea>
+    <button class="primary-btn" id="syncActionBtn">Copy</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const STORAGE_KEY = 'daily_planner_v2_map';
+
+const INITIAL_TASKS = {
+  "2026-11-28": [
+    { id: "T1", time: "18:00 - 23:00", cat: "praca", tag: "SKLZ", title: "Práca na výkresoch (zásek na koncepcii)", note: "Presunuté do pracovného bloku v utorok.", done: true }
+  ],
+  "2026-11-29": [
+    { id: "T5", time: "10:30 - 11:30", cat: "mat", tag: "URGENT", title: "Napísať ďalším 3 ľuďom o MATLAB + stiahnuť HT", note: "[HT-00] + [MAT-01] Zabezpečiť skripty do večera.", done: false },
+    { id: "T6", time: "11:30 - 14:30", cat: "skola", tag: "BALNEO 3.0h", title: "[BAL-01] + [BAL-02] Príklady 8 a 9 komplet", note: "Sprchy, brodítka aj tepelné straty -> Balneotechnika HOTOVÁ!", done: false },
+    { id: "T7", time: "15:00 - 20:00", cat: "buffer", tag: "VLAK + REZERVA", title: "Cesta do Brna (vrátane 2h rezervy)", note: "Na mobile (40%): čítať PDF VŠVHK alebo teóriu HPV (A, B, C).", done: false },
+    { id: "T8", time: "20:30 - 22:30", cat: "mat", tag: "MATLAB 2.0h", title: "[MAT-01] + [MAT-02a] Roztriediť a komentovať skripty", note: "Prvý ostrý blok na stredajšiu písomku. O 23:00 hard stop!", done: false }
+  ],
+  "2026-11-30": [
+    { id: "T9", time: "09:00 - 11:30", cat: "mat", tag: "MATLAB 2.5h", title: "[MAT-02b] Pochopenie matematiky v skriptoch", note: "Prednáška HPV 8-10 vynechaná kvôli spánku a MATLABu.", done: false },
+    { id: "T10", time: "12:00 - 14:00", cat: "skola", tag: "SOFT PREDNÁŠKA", title: "Prednáška Balneotechnika", note: "Ak v nedeľu ostal zvyšok Pr. 9, dorobíš ho vtedy.", done: false },
+    { id: "T11", time: "14:00 - 16:00", cat: "skola", tag: "FIX ŠKOLA", title: "Cvičenie HPV (Z427)", note: "Povinná účasť (100 %).", done: false },
+    { id: "T12", time: "16:00 - 18:00", cat: "skola", tag: "FIX ŠKOLA", title: "[HT-01] Cvičenie Hydrotechnika", note: "Priamo na cviku upraviť a sfinalizovať zadania od spolužiakov!", done: false },
+    { id: "T13", time: "19:00 - 21:30", cat: "mat", tag: "MATLAB 2.5h", title: "[MAT-02c] Dokončenie komentárov a úprav skriptov", note: "Pripraviť všetko na zajtrajší tréning nasucho.", done: false }
+  ],
+  "2026-12-01": [
+    { id: "T14", time: "08:00 - 12:00", cat: "skola", tag: "FIX + SOFT", title: "Cviko VŠVHK (8-10) + Prednáška (10-12)", note: "Látka priamo na čiastkový predtermín 8. 12.", done: false },
+    { id: "T15", time: "12:00 - 16:00", cat: "praca", tag: "PRÁCA 4.0h", title: "Práca - Separátor/filter alebo Prípojky", note: "Ak horí MATLAB, cez HO skrátiť prácu do 14:00.", done: false },
+    { id: "T16", time: "16:30 - 19:30", cat: "mat", tag: "MATLAB 3.0h", title: "[MAT-03] Ostrý tréning + kontrola Balneo", note: "Simulácia písomky v MATLABe (2.5h) + tlač/kontrola Balneo (0.5h).", done: false },
+    { id: "T17", time: "19:30 - 22:00", cat: "volno", tag: "FRAJERKA / RELAX", title: "Čistý večer voľno (alebo Buffer-01)", note: "Oddych hlavy pred rannou písomkou.", done: false }
+  ],
+  "2026-12-02": [
+    { id: "T18", time: "08:00 - 09:00", cat: "mat", tag: "MUST PÍSOMKA", title: "ZÁPOČTOVÁ PÍSOMKA MATLAB", note: "Cvičenie Matika (8:00 - 9:00).", done: false },
+    { id: "T19", time: "11:00 - 13:00", cat: "skola", tag: "MUST ZÁPOČET", title: "Cviko Balneotechnika -> ODOVZDANIE", note: "Odovzdať Pr. 8 a 9 -> 9. 12. máš už voľno!", done: false },
+    { id: "T20", time: "14:00 - 18:00", cat: "hpv", tag: "HPV EXCEL 4.0h", title: "[HPV-01] Zadania A, B, F", note: "Poobedné prednášky vynechané. Prvý veľký blok HPV.", done: false },
+    { id: "T21", time: "19:00 - 21:00", cat: "hpv", tag: "HPV EXCEL 2.0h", title: "[HPV-02] Zadanie C (1D ustálené)", note: "Nutné hotové pred GMS zadaním D!", done: false }
+  ],
+  "2026-12-03": [
+    { id: "T22", time: "09:00 - 11:00", cat: "skola", tag: "FIX ŠKOLA", title: "Cviko OSA -> zistiť 3 chýbajúce výstupy", note: "[OSA-00] Stiahnuť podklady, samotné vypracovanie až po 7. 12.", done: false },
+    { id: "T23", time: "11:30 - 16:30", cat: "praca", tag: "PRÁCA 5.0h", title: "Práca - Prípojky obce (~3 prípojky)", note: "Štandardný pracovný blok.", done: false },
+    { id: "T24", time: "17:30 - 20:00", cat: "hpv", tag: "HPV CAD/PAP 2.5h", title: "[HPV-05] Zadanie I (Prúdová sieť pod haťou)", note: "Nakresliť, spresniť, vypočítať hM, qM, Q a uložiť JPG!", done: false },
+    { id: "T25", time: "20:00 - 22:30", cat: "volno", tag: "FRAJERKA / FM27", title: "Voľný večer", note: "Regenerácia po práci a kreslení.", done: false }
+  ],
+  "2026-12-04": [
+    { id: "T26", time: "12:00 - 16:00", cat: "praca", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce (po dospaní)", note: "Štandardný piatkový blok.", done: false },
+    { id: "T27", time: "17:00 - 20:30", cat: "hpv", tag: "HPV GMS 3.5h", title: "[HPV-06] Zadania D + E (GMS 1D)", note: "Pozor na jednotky (k v m/h!) a názvy priečinkov bez diakritiky.", done: false }
+  ],
+  "2026-12-05": [
+    { id: "T28", time: "09:30 - 13:30", cat: "hpv", tag: "HPV EXCEL 4.0h", title: "[HPV-03] Zadanie G (1.5h) + [HPV-04] H (2.5h)", note: "Theisova log-log krivka (G1.xlsx) + 2D raster studní.", done: false },
+    { id: "T29", time: "14:30 - 19:00", cat: "hpv", tag: "HPV GMS 4.5h", title: "[HPV-07] Zadania J + K (GMS 2D hať + studne)", note: "Prekryť JPG z I (50% priehľadnosť) + MODPATH častice. A-K HOTOVÉ!", done: false },
+    { id: "T30", time: "19:30 - 22:30", cat: "volno", tag: "VOĽNÝ VEČER", title: "Frajerka / FM27 / Oslava A-K", note: "Všetky protokoly hotové, večer úplné voľno.", done: false }
+  ],
+  "2026-12-06": [
+    { id: "T31", time: "10:00 - 12:00", cat: "hpv", tag: "TEÓRIA 2.0h", title: "[HPV-08] Teória a vzorce na písomku L", note: "Dirichlet vs Neumann, Darcy, Re, rovnice kontinuity.", done: false },
+    { id: "T32", time: "13:00 - 17:00", cat: "hpv", tag: "GENERÁLKA 4.0h", title: "[HPV-09] Príklady A, B, C, F, I nasucho", note: "Len papier a kalkulačka (bez PC).", done: false },
+    { id: "T33", time: "17:00 - 19:00", cat: "buffer", tag: "BUFFER / TLAČ", title: "[BUFFER-03] Kompletizácia A-K a HT", note: "Skontrolovať všetky súbory na USB/tlač na zajtra.", done: false },
+    { id: "T34", time: "19:30 - 22:30", cat: "volno", tag: "FM27 / SPÁNOK", title: "Ľahký večer a skorý spánok", note: "Zajtra je hlavný deň semestra.", done: false }
+  ],
+  "2026-12-07": [
+    { id: "T35", time: "14:00 - 16:00", cat: "hpv", tag: "MUST HPV", title: "ZÁPOČTOVÁ PÍSOMKA L + odovzdanie A-K", note: "Učebňa Z427.", done: false },
+    { id: "T36", time: "16:00 - 18:00", cat: "skola", tag: "MUST HT", title: "[HT-02] Odovzdanie Hydrotechniky -> Zápočet", note: "Hneď po HPV.", done: false },
+    { id: "T37", time: "19:00 - 21:30", cat: "skola", tag: "OPTIONAL VŠVHK", title: "Prebehnutie 4 prednášok VŠVHK (2.5h)", note: "Len ak máš energiu na zajtrajší 1/3 predtermín.", done: false }
+  ],
+  "2026-12-08": [
+    { id: "T38", time: "08:00 - 10:00", cat: "skola", tag: "FIX + OPT", title: "Zápočet VŠVHK + 1/3 Predtermín", note: "Hydropedológia (4 prednášky).", done: false },
+    { id: "T39", time: "12:00 - 16:00", cat: "praca", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce", note: "Štandardný utorkový blok.", done: false },
+    { id: "T40", time: "17:00 - 21:00", cat: "skola", tag: "OSA 4.0h", title: "[OSA-01] + časť [OSA-02]", note: "Prvé dva výstupy do Operačnej analýzy.", done: false }
+  ],
+  "2026-12-09": [
+    { id: "T41", time: "10:00 - 13:30", cat: "skola", tag: "OSA 3.5h", title: "Dokončenie [OSA-02] + [OSA-03]", note: "Všetky 3 výstupy do OSA hotové!", done: false },
+    { id: "T42", time: "15:00 - 21:00", cat: "volno", tag: "VOĽNO / FM27", title: "Voľné poobedie a večer", note: "Frajerka / FM27.", done: false }
+  ],
+  "2026-12-10": [
+    { id: "T43", time: "09:00 - 11:00", cat: "skola", tag: "MUST OSA", title: "Cviko OSA -> Odovzdanie 3 výstupov", note: "Posledný zápočet v semestri!", done: false },
+    { id: "T44", time: "11:30 - 16:30", cat: "praca", tag: "PRÁCA 5.0h", title: "Práca - Prípojky obce", note: "Štandardný blok.", done: false }
+  ],
+  "2026-12-11": [
+    { id: "T45", time: "12:00 - 16:00", cat: "praca", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce", note: "Pokojné piatkové tempo.", done: false },
+    { id: "T46", time: "17:00 - 19:00", cat: "volno", tag: "GYM / STAMINA", title: "Prvý tréning (Stamina + Conditioning)", note: "Zápočty vybavené, začína zimná príprava!", done: false }
+  ]
+};
+
+const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function getLocalTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDateStr(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatDateStr(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getMondayOfWeek(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+let tasksMap = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_TASKS;
+let todayStr = getLocalTodayStr();
+let selectedDateStr = todayStr;
+let viewStartMonday = getMondayOfWeek(parseDateStr(todayStr));
+let dailyTab = 'tasks';
+
+function saveMap() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasksMap));
+  renderAll();
+}
+
+function renderTopSquares() {
+  const selObj = parseDateStr(selectedDateStr);
+  document.getElementById('selDayName').innerText = DAYS_SHORT[selObj.getDay()];
+  document.getElementById('selMonthName').innerText = MONTHS_SHORT[selObj.getMonth()];
+  document.getElementById('selDayNum').innerText = selObj.getDate();
+
+  const list = tasksMap[selectedDateStr] || [];
+  const total = list.length;
+  const done = list.filter(t => t.done).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  document.getElementById('progPct').innerText = `${pct}%`;
+  document.getElementById('progRatio').innerText = `${done}/${total}`;
+
+  const dotsEl = document.getElementById('dotsGrid');
+  if (total === 0) {
+    dotsEl.innerHTML = `<div class="prog-empty">No tasks</div>`;
+  } else {
+    dotsEl.innerHTML = list.map(t => `<div class="p-dot ${t.done ? 'filled' : ''}"></div>`).join('');
+  }
+}
+
+function renderCalendar() {
+  const days = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(viewStartMonday);
+    d.setDate(viewStartMonday.getDate() + i);
+    days.push(d);
+  }
+
+  const firstMonth = MONTHS_SHORT[days[0].getMonth()];
+  const lastMonth = MONTHS_SHORT[days[13].getMonth()];
+  document.getElementById('calMonthHeader').innerText =
+    firstMonth === lastMonth ? firstMonth : `${firstMonth}/${lastMonth}`;
+
+  const gridEl = document.getElementById('daysGrid');
+  gridEl.innerHTML = days.map(d => {
+    const dStr = formatDateStr(d);
+    const isSelected = dStr === selectedDateStr;
+    const isToday = dStr === todayStr;
+    const hasTasks = (tasksMap[dStr] && tasksMap[dStr].length > 0);
+    return `
+      <div class="day-cell ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${hasTasks ? 'has-tasks' : ''}"
+           onclick="selectDate('${dStr}')">
+        <div class="day-circle">${d.getDate()}</div>
+        <div class="task-indicator"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDailySheet() {
+  const selObj = parseDateStr(selectedDateStr);
+  document.getElementById('dailySheetTitle').innerText =
+    `${DAYS_SHORT[selObj.getDay()]} ${MONTHS_SHORT[selObj.getMonth()]} ${selObj.getDate()}`;
+
+  const list = tasksMap[selectedDateStr] || [];
+  const bodyEl = document.getElementById('dailyBody');
+
+  if (list.length === 0) {
+    bodyEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:28px 0;font-size:0.9rem;">No tasks scheduled for this day.</div>`;
+    return;
+  }
+
+  if (dailyTab === 'tasks') {
+    bodyEl.innerHTML = `<div class="task-list">` + list.map((t, idx) => `
+      <div class="task-item ${t.done ? 'done' : ''}" onclick="toggleTask('${selectedDateStr}', ${idx})">
+        <div class="ti-check">✓</div>
+        <div class="ti-body">
+          <div class="ti-meta">
+            <span class="ti-time">${t.time}</span>
+            <span class="ti-badge cat-${t.cat}">${t.tag || t.cat}</span>
+          </div>
+          <div class="ti-title">${t.title}</div>
+          ${t.note ? `<div class="ti-note">${t.note}</div>` : ''}
+        </div>
+        <button class="ti-del" onclick="deleteTask(event, '${selectedDateStr}', ${idx})" aria-label="Delete">✕</button>
+      </div>
+    `).join('') + `</div>`;
+  } else {
+    const sorted = [...list].sort((a, b) => a.time.localeCompare(b.time));
+    bodyEl.innerHTML = `<div class="timeline-list">` + sorted.map(t => `
+      <div class="tl-block ${t.done ? 'done' : ''}">
+        <div class="ti-meta">
+          <span class="ti-time">${t.time}</span>
+          <span class="ti-badge cat-${t.cat}">${t.tag || t.cat}</span>
+        </div>
+        <div class="ti-title" style="${t.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${t.title}</div>
+        ${t.note ? `<div class="ti-note">${t.note}</div>` : ''}
+      </div>
+    `).join('') + `</div>`;
+  }
+}
+
+function renderAll() {
+  renderTopSquares();
+  renderCalendar();
+  if (document.getElementById('dailyBackdrop').classList.contains('open')) {
+    renderDailySheet();
+  }
+}
+
+function selectDate(dStr) {
+  selectedDateStr = dStr;
+  renderAll();
+}
+
+function shiftWeeks(weekDelta) {
+  viewStartMonday.setDate(viewStartMonday.getDate() + weekDelta * 7);
+  renderCalendar();
+}
+
+function jumpToToday() {
+  todayStr = getLocalTodayStr();
+  selectedDateStr = todayStr;
+  viewStartMonday = getMondayOfWeek(parseDateStr(todayStr));
+  renderAll();
+}
+
+function toggleTask(dStr, idx) {
+  tasksMap[dStr][idx].done = !tasksMap[dStr][idx].done;
+  saveMap();
+}
+
+function deleteTask(e, dStr, idx) {
+  e.stopPropagation();
+  tasksMap[dStr].splice(idx, 1);
+  if (tasksMap[dStr].length === 0) delete tasksMap[dStr];
+  saveMap();
+}
+
+/* Bottom Sheets */
+function openDailySheet() {
+  renderDailySheet();
+  document.getElementById('dailyBackdrop').classList.add('open');
+}
+
+function switchDailyTab(tab) {
+  dailyTab = tab;
+  document.getElementById('segTasks').classList.toggle('active', tab === 'tasks');
+  document.getElementById('segSchedule').classList.toggle('active', tab === 'schedule');
+  renderDailySheet();
+}
+
+function openAddSheet() {
+  document.getElementById('inpTitle').value = '';
+  document.getElementById('inpDate').value = selectedDateStr;
+  document.getElementById('inpTag').value = '';
+  document.getElementById('inpNote').value = '';
+  setWheelValue('wStartH', 9);
+  setWheelValue('wStartM', 0);
+  setWheelValue('wEndH', 11);
+  setWheelValue('wEndM', 0);
+  document.getElementById('addBackdrop').classList.add('open');
+}
+
+function closeSheets(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
+}
+
+/* iOS Wheel Picker Builder */
+function initWheels() {
+  const buildCol = (id, max) => {
+    const el = document.getElementById(id);
+    let html = `<div class="wheel-spacer"></div>`;
+    for (let i = 0; i < max; i++) {
+      html += `<div class="wheel-item">${String(i).padStart(2, '0')}</div>`;
+    }
+    html += `<div class="wheel-spacer"></div>`;
+    el.innerHTML = html;
+  };
+  buildCol('wStartH', 24);
+  buildCol('wStartM', 60);
+  buildCol('wEndH', 24);
+  buildCol('wEndM', 60);
+}
+
+function setWheelValue(id, val) {
+  const el = document.getElementById(id);
+  el.scrollTop = val * 36;
+}
+
+function getWheelValue(id) {
+  const el = document.getElementById(id);
+  const idx = Math.round(el.scrollTop / 36);
+  return String(Math.max(0, idx)).padStart(2, '0');
+}
+
+function saveNewTask() {
+  const title = document.getElementById('inpTitle').value.trim();
+  const dateVal = document.getElementById('inpDate').value;
+  if (!title || !dateVal) {
+    showToast('Enter task name & date');
+    return;
+  }
+  const cat = document.getElementById('inpCat').value;
+  const tag = document.getElementById('inpTag').value.trim() || cat.toUpperCase();
+  const note = document.getElementById('inpNote').value.trim();
+  const timeStr = `${getWheelValue('wStartH')}:${getWheelValue('wStartM')} - ${getWheelValue('wEndH')}:${getWheelValue('wEndM')}`;
+
+  if (!tasksMap[dateVal]) tasksMap[dateVal] = [];
+  tasksMap[dateVal].push({
+    id: 'T' + Date.now(),
+    time: timeStr,
+    cat,
+    tag,
+    title,
+    note,
+    done: false
+  });
+
+  selectedDateStr = dateVal;
+  viewStartMonday = getMondayOfWeek(parseDateStr(dateVal));
+  saveMap();
+  document.getElementById('addBackdrop').classList.remove('open');
+  showToast('Task saved');
+}
+
+/* AI Sync */
+function openExportSheet() {
+  const keys = Object.keys(tasksMap).sort();
+  const lines = keys.map(k => {
+    const items = tasksMap[k].map(t => `  - [${t.done ? 'x' : ' '}] (${t.time}) ${t.title}`).join('
+');
+    return `${k}:
+${items}`;
+  }).join('
+
+');
+
+  document.getElementById('syncTitle').innerText = 'Export AI';
+  document.getElementById('syncArea').value = lines || 'No tasks yet.';
+  const btn = document.getElementById('syncActionBtn');
+  btn.innerText = 'Copy to Clipboard';
+  btn.onclick = () => {
+    const ta = document.getElementById('syncArea');
+    ta.select();
+    navigator.clipboard?.writeText(ta.value);
+    document.execCommand('copy');
+    document.getElementById('syncBackdrop').classList.remove('open');
+    showToast('Copied for AI');
+  };
+  document.getElementById('syncBackdrop').classList.add('open');
+}
+
+function openImportSheet() {
+  document.getElementById('syncTitle').innerText = 'Import AI';
+  document.getElementById('syncArea').value = '';
+  document.getElementById('syncArea').placeholder = 'Paste JSON from AI here...';
+  const btn = document.getElementById('syncActionBtn');
+  btn.innerText = 'Apply Update';
+  btn.onclick = () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('syncArea').value);
+      if (Array.isArray(parsed)) {
+        const nextMap = {};
+        parsed.forEach(dayObj => {
+          if (dayObj.date && Array.isArray(dayObj.tasks)) {
+            nextMap[dayObj.date] = dayObj.tasks.map(t => ({
+              id: t.id || 'T' + Math.random(),
+              time: t.time || '09:00 - 10:00',
+              cat: t.cat || 'skola',
+              tag: t.tag || '',
+              title: t.title || '',
+              note: t.note || t.sub || '',
+              done: !!t.done
+            }));
+          }
+        });
+        tasksMap = nextMap;
+      } else if (parsed && typeof parsed === 'object') {
+        tasksMap = parsed;
+      } else {
+        throw new Error('Invalid');
+      }
+      saveMap();
+      document.getElementById('syncBackdrop').classList.remove('open');
+      showToast('Plan updated');
+    } catch (e) {
+      showToast('Invalid JSON format');
+    }
+  };
+  document.getElementById('syncBackdrop').classList.add('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+/* Silent Midnight Auto-Switch (No Sound) */
+function scheduleMidnightRefresh() {
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  const msUntilMidnight = nextMidnight - now;
+  setTimeout(() => {
+    const newToday = getLocalTodayStr();
+    if (selectedDateStr === todayStr) {
+      selectedDateStr = newToday;
+    }
+    todayStr = newToday;
+    viewStartMonday = getMondayOfWeek(parseDateStr(todayStr));
+    renderAll();
+    scheduleMidnightRefresh();
+  }, msUntilMidnight);
+}
+
+/* Also detect manual date change on phone when returning to tab */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    const checkToday = getLocalTodayStr();
+    if (checkToday !== todayStr) {
+      if (selectedDateStr === todayStr) selectedDateStr = checkToday;
+      todayStr = checkToday;
+      viewStartMonday = getMondayOfWeek(parseDateStr(todayStr));
+      renderAll();
+    }
+  }
+});
+
+initWheels();
+renderAll();
+scheduleMidnightRefresh();
+</script>
+</body>
+</html>
