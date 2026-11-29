@@ -1238,13 +1238,9 @@ function saveNewTask() {
 function openExportSheet() {
   const keys = Object.keys(tasksMap).sort();
   const lines = keys.map(k => {
-    const items = tasksMap[k].map(t => `  - [${t.done ? 'x' : ' '}] (${t.time}) ${t.title}`).join('
-');
-    return `${k}:
-${items}`;
-  }).join('
-
-');
+    const items = tasksMap[k].map(t => `  - [${t.done ? 'x' : ' '}] (${t.time}) ${t.title}`).join('\n');
+    return `${k}:\n${items}`;
+  }).join('\n\n');
 
   document.getElementById('syncTitle').innerText = 'Export AI';
   document.getElementById('syncArea').value = lines || 'No tasks yet.';
