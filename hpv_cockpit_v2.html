@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HPV & Life Cockpit — iOS Monochrome</title>
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface-muted: #E5E5EA;
+    --ink: #111111;
+    --ink-secondary: #6E6E73;
+    --ink-tertiary: #AEAEB2;
+    --border: #E5E5EA;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    padding-bottom: 100px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* Top Utility Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px 8px;
+  }
+  .brand {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  .top-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.primary {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* Layer 1: iOS Bento Widgets */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 6px 16px 12px;
+  }
+  .widget {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 138px;
+  }
+  .w-date-top {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .w-date-top span { color: var(--ink); font-weight: 700; }
+  .w-date-num {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin: 4px 0;
+  }
+  .w-date-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Dot Matrix Widget */
+  .w-matrix-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .w-matrix-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .w-matrix-pct {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+  .dot-matrix {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    align-items: center;
+    justify-items: center;
+    margin: auto 0;
+  }
+  .m-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    transition: background 0.25s, transform 0.2s;
+  }
+  .m-dot.filled {
+    background: var(--ink);
+  }
+  .w-matrix-foot {
+    font-size: 0.7rem;
+    color: var(--ink-secondary);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  /* 2-Week Calendar Widget */
+  .calendar-widget {
+    margin: 0 16px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 14px 12px;
+    box-shadow: var(--shadow);
+  }
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px 10px;
+  }
+  .cal-month {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .cal-hint {
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .cal-dow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding-bottom: 4px;
+  }
+  .cal-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  .cal-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: 0.15s;
+  }
+  .cal-cell.active .cal-num {
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: 700;
+  }
+  .cal-cell.today:not(.active) .cal-num {
+    border: 1.5px solid var(--ink);
+  }
+  .cal-cell.all-done .cal-num {
+    color: var(--ink-tertiary);
+  }
+  .cal-indicator {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: transparent;
+    margin-top: 3px;
+  }
+  .cal-cell.has-pending .cal-indicator {
+    background: var(--ink);
+  }
+  .cal-cell.active.has-pending .cal-indicator {
+    background: var(--ink);
+  }
+
+  /* Layer 2: Segmented Control & Section Title */
+  .controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px 12px;
+    gap: 10px;
+  }
+  .segmented {
+    display: flex;
+    background: var(--surface-muted);
+    padding: 3px;
+    border-radius: 12px;
+    flex: 1;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  /* Day Focus Banner */
+  .focus-strip {
+    margin: 0 16px 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .focus-strip strong { font-weight: 700; }
+
+  /* Tasks View (List) */
+  .task-list {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .task-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid transparent;
+    transition: 0.15s;
+    position: relative;
+  }
+  /* 3 Monochrome Priority Styles */
+  .task-card.type-fix {
+    border-color: var(--ink);
+  }
+  .task-card.type-buffer {
+    background: transparent;
+    border: 1.5px dashed #C7C7CC;
+    box-shadow: none;
+  }
+  .task-card.done {
+    opacity: 0.52;
+    background: var(--surface);
+    border-color: transparent;
+  }
+  .task-card.done .t-title {
+    text-decoration: line-through;
+  }
+
+  .check-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    cursor: pointer;
+    background: transparent;
+    color: transparent;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .task-card.done .check-btn {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .t-content {
+    flex: 1;
+    cursor: pointer;
+  }
+  .t-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 6px;
+  }
+  .t-time {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .t-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+  .task-card.type-fix .t-pill {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .t-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .t-sub {
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  /* Schedule View (Timeline) */
+  .timeline-wrap {
+    margin: 0 16px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 16px 12px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .timeline-grid {
+    position: relative;
+    height: 850px; /* 07:00 to 24:00 = 17 hours * 50px */
+    border-left: 1px solid var(--border);
+    margin-left: 44px;
+  }
+  .hour-row {
+    position: absolute;
+    left: -44px;
+    right: 0;
+    height: 50px;
+    border-top: 1px solid #F2F2F7;
+    display: flex;
+    align-items: flex-start;
+  }
+  .hour-label {
+    width: 38px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ink-tertiary);
+    text-align: right;
+    padding-right: 6px;
+    transform: translateY(-7px);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-block {
+    position: absolute;
+    left: 6px;
+    right: 4px;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 10px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: 0.15s;
+  }
+  .tl-block.type-fix {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .tl-block.type-buffer {
+    background: var(--surface);
+    border: 1.5px dashed #AEAEB2;
+  }
+  .tl-block.done {
+    opacity: 0.4;
+  }
+  .tl-block-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-block-time {
+    font-size: 0.66rem;
+    opacity: 0.8;
+  }
+  .now-line {
+    position: absolute;
+    left: -4px;
+    right: 0;
+    height: 2px;
+    background: var(--ink);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .now-line::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Bottom Quick Widgets (Notes + Add Task) */
+  .bottom-bento {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .action-widget {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 105px;
+    transition: transform 0.12s;
+  }
+  .action-widget:active { transform: scale(0.97); }
+  .action-widget.dark {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .aw-icon {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .aw-label {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .aw-sub {
+    font-size: 0.72rem;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+
+  /* iOS Bottom Sheet Modal */
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: var(--surface);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 26px 26px 0 0;
+    padding: 12px 20px 28px;
+    animation: slideUp 0.22s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 5px;
+    background: var(--surface-muted);
+    border-radius: 99px;
+    margin: 0 auto 14px;
+  }
+  .sheet h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .form-group {
+    margin-bottom: 12px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .sheet-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-full {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-black { background: var(--ink); color: var(--surface); }
+  .btn-gray { background: var(--surface-muted); color: var(--ink); }
+  .btn-danger { background: #FEE2E2; color: #991B1B; flex: 0 0 auto; padding: 13px 16px; }
+
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    z-index: 300;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Utility Bar -->
+<div class="top-bar">
+  <div class="brand">Cockpit • Master Sprint</div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="openAiModal('export')">📤 Stav AI</button>
+    <button class="icon-btn primary" onclick="openAiModal('import')">📥 Update</button>
+  </div>
+</div>
+
+<!-- Layer 1: Bento Widgets (Date + Dot Matrix) -->
+<div class="bento-grid">
+  <div class="widget">
+    <div class="w-date-top" id="wDow">Ne <span>Nov</span></div>
+    <div class="w-date-num" id="wDayNum">29</div>
+    <div class="w-date-sub" id="wNextDeadline">MAT + BAL: 2. 12.</div>
+  </div>
+  <div class="widget">
+    <div class="w-matrix-header">
+      <span class="w-matrix-title">Sprint</span>
+      <span class="w-matrix-pct" id="wPct">0%</span>
+    </div>
+    <div class="dot-matrix" id="dotMatrix"></div>
+    <div class="w-matrix-foot" id="wCountFoot">0 / 0 blokov</div>
+  </div>
+</div>
+
+<!-- 2-Week Calendar Widget -->
+<div class="calendar-widget">
+  <div class="cal-header">
+    <span class="cal-month">November / December</span>
+    <span class="cal-hint" id="calActiveLabel">28. 11. – 11. 12.</span>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- Layer 2: Segmented Switch (Tasks vs Schedule) -->
+<div class="controls-bar">
+  <div class="segmented">
+    <button class="seg-btn active" id="btnViewList" onclick="switchView('list')">Daily Tasks</button>
+    <button class="seg-btn" id="btnViewSchedule" onclick="switchView('schedule')">Schedule</button>
+  </div>
+  <button class="icon-btn primary" onclick="openTaskEditor(null)">+ Blok</button>
+</div>
+
+<!-- Focus Strip -->
+<div class="focus-strip" id="focusStrip"></div>
+
+<!-- Main Dynamic View -->
+<div id="viewContainer"></div>
+
+<!-- Layer 3: Bottom Quick Widgets (Quick Notes + New Task) -->
+<div class="bottom-bento">
+  <div class="action-widget" onclick="openNotesSheet()">
+    <div class="aw-icon">✎</div>
+    <div>
+      <div class="aw-label">Quick Notes</div>
+      <div class="aw-sub" id="notesPreview">Brain dump pred spaním...</div>
+    </div>
+  </div>
+  <div class="action-widget dark" onclick="openTaskEditor(null)">
+    <div class="aw-icon">+</div>
+    <div>
+      <div class="aw-label">Pridať blok</div>
+      <div class="aw-sub">Nová úloha / presun</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: Task Editor (CRUD + Move Day) -->
+<div class="sheet-backdrop" id="taskSheet" onclick="if(event.target===this) closeSheets()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="editorTitle">Upraviť blok</h3>
+    <input type="hidden" id="editDayIdx">
+    <input type="hidden" id="editTaskIdx">
+    
+    <div class="form-group">
+      <label>Názov úlohy / bloku</label>
+      <input type="text" id="inpTitle" placeholder="Napr. [HPV-01] Zadania A, B, F">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Deň (Presunúť na)</label>
+        <select id="inpDay"></select>
+      </div>
+      <div class="form-group">
+        <label>Typ bloku</label>
+        <select id="inpType">
+          <option value="flex">FLEX (Úloha / Práca)</option>
+          <option value="fix">FIX (Škola / Deadline)</option>
+          <option value="buffer">BUFFER / VOĽNO</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Čas (Od - Do)</label>
+        <input type="text" id="inpTime" placeholder="14:00 - 16:30">
+      </div>
+      <div class="form-group">
+        <label>Štítok (Tag)</label>
+        <input type="text" id="inpTag" placeholder="HPV 2.5h">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Poznámka / Detail</label>
+      <textarea id="inpSub" rows="2" placeholder="Podrobnosti, učebňa, podmienky..."></textarea>
+    </div>
+
+    <div class="sheet-btns">
+      <button class="btn-full btn-danger" id="btnDeleteTask" onclick="deleteTask()">Zmazať</button>
+      <button class="btn-full btn-gray" onclick="closeSheets()">Zrušiť</button>
+      <button class="btn-full btn-black" onclick="saveTaskEdit()">Uložiť</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: Quick Notes (Brain Dump) -->
+<div class="sheet-backdrop" id="notesSheet" onclick="if(event.target===this) closeSheets()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>✎ Quick Notes (Brain Dump)</h3>
+    <div class="form-group">
+      <label>Zapíš si 3 veci na zajtra, nech vypneš hlavu a zaspíš</label>
+      <textarea id="notesTextarea" rows="6" placeholder="- Ráno prvé čo urobím: ...&#10;- Nezabudnúť vziať do školy: ...&#10;- Poznámky: ..."></textarea>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn-full btn-black" onclick="saveNotes()">Uložiť poznámku</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: AI Sync (Export / Import) -->
+<div class="sheet-backdrop" id="aiSheet" onclick="if(event.target===this) closeSheets()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="aiSheetTitle">📤 Export stavu pre AI</h3>
+    <div class="form-group">
+      <label id="aiSheetDesc">Skopíruj stav a pošli do Plánovacieho chatu</label>
+      <textarea id="aiTextarea" rows="7" style="font-family: monospace; font-size: 0.78rem;"></textarea>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn-full btn-gray" onclick="closeSheets()">Zavrieť</button>
+      <button class="btn-full btn-black" id="aiActionBtn" onclick="copyAiText()">Kopírovať</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Hotovo!</div>
+
+<script>
+const DEFAULT_PLAN = [
+  {
+    date: "2026-11-28", label: "So", short: "28", month: "Nov", title: "Sobota 28. 11.",
+    focus: "Rozbehnúť pracovné výkresy a upratať MATLAB skripty",
+    tasks: [
+      { id: "T1", time: "18:00 - 18:30", type: "flex", tag: "HT + MAT", title: "[HT-00] + [MAT-01] Zber podkladov", sub: "Stiahnuť HT od spolužiakov na disk + zoradiť MATLAB skripty.", done: false },
+      { id: "T2", time: "18:30 - 21:30", type: "flex", tag: "PRÁCA 3.0h", title: "[PRACA-01a] Výkresy - 1. polovica", sub: "Pôdorys + rez pre anaeróbny separátor (Home Office).", done: false },
+      { id: "T3", time: "21:30 - 23:00", type: "flex", tag: "MATLAB 1.5h", title: "[MAT-02a] Komentovanie skriptov", sub: "Prejsť prvé MATLAB skripty a dopísať si komentáre.", done: false },
+      { id: "T4", time: "23:00 - 23:45", type: "buffer", tag: "SPÁNOK", title: "Hard stop obrazovky & spánok", sub: "5 min Brain Dump na papier pred zhasnutím.", done: false }
+    ]
+  },
+  {
+    date: "2026-11-29", label: "Ne", short: "29", month: "Nov", title: "Nedeľa 29. 11.",
+    focus: "Doraziť víkendové výkresy do práce + Balneotechnika Pr. 8",
+    tasks: [
+      { id: "T5", time: "09:30 - 12:30", type: "flex", tag: "PRÁCA 3.0h", title: "[PRACA-01b] Výkresy - 2. polovica", sub: "Vertikálny filter + kontrola -> víkendová práca HOTOVÁ!", done: false },
+      { id: "T6", time: "13:00 - 14:30", type: "flex", tag: "BALNEO 1.5h", title: "[BAL-01] Příklad č. 8 (Sprchy a brodítka)", sub: "Vstupné dáta z Pr. 2, vyhláška 238/2011 Sb.", done: false },
+      { id: "T7", time: "15:00 - 20:00", type: "buffer", tag: "VLAK + REZERVA", title: "Cesta do Brna (vrátane 2h rezervy)", sub: "Na mobile (40%): čítať PDF VŠVHK alebo teóriu HPV.", done: false },
+      { id: "T8", time: "20:00 - 22:30", type: "buffer", tag: "VOĽNO / FM27", title: "Večerný reset (Frajerka / FM27)", sub: "Ak vlak pôjde načas, zaslúžený oddych.", done: false }
+    ]
+  },
+  {
+    date: "2026-11-30", label: "Po", short: "30", month: "Nov", title: "Pondelok 30. 11.",
+    focus: "Sfinalizovať Hydrotechniku na cviku + doraziť Balneo",
+    tasks: [
+      { id: "T9", time: "09:00 - 11:30", type: "flex", tag: "MATLAB 2.5h", title: "[MAT-02b] Pochopenie matematiky v skriptoch", sub: "Prednáška HPV 8-10 vynechaná kvôli spánku a MATLABu.", done: false },
+      { id: "T10", time: "12:00 - 14:00", type: "flex", tag: "SOFT PREDNÁŠKA", title: "Prednáška Balneotechnika", sub: "Ak v nedeľu nestihneš Pr. 8, radšej vtedy rob Balneo.", done: false },
+      { id: "T11", time: "14:00 - 16:00", type: "fix", tag: "FIX ŠKOLA", title: "Cvičenie HPV (Z427)", sub: "Povinná účasť (100 %).", done: false },
+      { id: "T12", time: "16:00 - 18:00", type: "fix", tag: "FIX ŠKOLA", title: "[HT-01] Cvičenie Hydrotechnika", sub: "Priamo na cviku upraviť a sfinalizovať zadania od spolužiakov!", done: false },
+      { id: "T13", time: "19:00 - 21:30", type: "flex", tag: "BAL + MAT 2.5h", title: "[BAL-02] Příklad 9 (1.5h) + [MAT] (1.0h)", sub: "Tepelné straty bazénov -> Balneotechnika HOTOVÁ!", done: false }
+    ]
+  },
+  {
+    date: "2026-12-01", label: "Ut", short: "1", month: "Dec", title: "Utorok 1. 12.",
+    focus: "Ostrý tréning MATLABu nasucho pred stredajšou písomkou",
+    tasks: [
+      { id: "T14", time: "08:00 - 12:00", type: "fix", tag: "FIX + SOFT", title: "Cviko VŠVHK (8-10) + Prednáška (10-12)", sub: "Látka priamo na čiastkový predtermín 8. 12.", done: false },
+      { id: "T15", time: "12:00 - 14:00", type: "flex", tag: "PRÁCA 2.0h", title: "Práca - Prípojky obce", sub: "Skrátené do 14:00 vďaka hotovým výkresom z víkendu.", done: false },
+      { id: "T16", time: "14:30 - 17:30", type: "flex", tag: "MATLAB 3.0h", title: "[MAT-03] Ostrý tréning + kontrola Balneo", sub: "Simulácia písomky v MATLABe (2.5h) + tlač Balneo (0.5h).", done: false },
+      { id: "T17", time: "17:30 - 22:00", type: "buffer", tag: "FRAJERKA / RELAX", title: "Čistý večer voľno (alebo Buffer-01)", sub: "Oddych hlavy pred rannou písomkou.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-02", label: "St", short: "2", month: "Dec", title: "Streda 2. 12.",
+    focus: "Získať 2 zápočty doobeda + naštartovať HPV Excel bloky",
+    tasks: [
+      { id: "T18", time: "08:00 - 09:00", type: "fix", tag: "MUST PÍSOMKA", title: "ZÁPOČTOVÁ PÍSOMKA MATLAB", sub: "Cvičenie Matika (8:00 - 9:00).", done: false },
+      { id: "T19", time: "11:00 - 13:00", type: "fix", tag: "MUST ZÁPOČET", title: "Cviko Balneotechnika -> ODOVZDANIE", sub: "Odovzdať Pr. 8 a 9 -> 9. 12. máš už voľno!", done: false },
+      { id: "T20", time: "14:00 - 18:00", type: "flex", tag: "HPV EXCEL 4.0h", title: "[HPV-01] Zadania A, B, F", sub: "Poobedné prednášky vynechané. Prvý veľký blok HPV.", done: false },
+      { id: "T21", time: "19:00 - 21:00", type: "flex", tag: "HPV EXCEL 2.0h", title: "[HPV-02] Zadanie C (1D ustálené)", sub: "Nutné hotové pred GMS zadaním D!", done: false }
+    ]
+  },
+  {
+    date: "2026-12-03", label: "Št", short: "3", month: "Dec", title: "Štvrtok 3. 12.",
+    focus: "Zistiť zadania OSA + nakresliť prúdovú sieť I (JPG pre GMS)",
+    tasks: [
+      { id: "T22", time: "09:00 - 11:00", type: "fix", tag: "FIX ŠKOLA", title: "Cviko OSA -> zistiť 3 chýbajúce výstupy", sub: "[OSA-00] Stiahnuť podklady, vypracovanie až po 7. 12.", done: false },
+      { id: "T23", time: "11:30 - 16:30", type: "flex", tag: "PRÁCA 5.0h", title: "Práca - Prípojky obce (~3 prípojky)", sub: "Štandardný pracovný blok.", done: false },
+      { id: "T24", time: "17:30 - 20:00", type: "flex", tag: "HPV CAD 2.5h", title: "[HPV-05] Zadanie I (Prúdová sieť pod haťou)", sub: "Nakresliť, vypočítať hM, qM, Q a uložiť JPG!", done: false },
+      { id: "T25", time: "20:00 - 22:30", type: "buffer", tag: "FRAJERKA / FM27", title: "Voľný večer", sub: "Regenerácia po práci a kreslení.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-04", label: "Pi", short: "4", month: "Dec", title: "Piatok 4. 12.",
+    focus: "Rozbehnúť MODFLOW v GMS na 1D modeloch D a E",
+    tasks: [
+      { id: "T26", time: "12:00 - 16:00", type: "flex", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce (po dospaní)", sub: "Štandardný piatkový blok.", done: false },
+      { id: "T27", time: "17:00 - 20:30", type: "flex", tag: "HPV GMS 3.5h", title: "[HPV-06] Zadania D + E (GMS 1D)", sub: "Pozor na jednotky (k v m/h!) a cesty bez diakritiky.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-05", label: "So", short: "5", month: "Dec", title: "Sobota 5. 12.",
+    focus: "Dokončiť 100 % všetkých protokolov A až K!",
+    tasks: [
+      { id: "T28", time: "09:30 - 13:30", type: "flex", tag: "HPV EXCEL 4.0h", title: "[HPV-03] Zadanie G (1.5h) + [HPV-04] H (2.5h)", sub: "Theisova log-log krivka (G1.xlsx) + 2D raster studní.", done: false },
+      { id: "T29", time: "14:30 - 19:00", type: "flex", tag: "HPV GMS 4.5h", title: "[HPV-07] Zadania J + K (GMS 2D hať + studne)", sub: "Prekryť JPG z I (50% priehľadnosť) + MODPATH. A-K HOTOVÉ!", done: false },
+      { id: "T30", time: "19:30 - 23:00", type: "buffer", tag: "VOĽNÝ VEČER", title: "Frajerka / FM27 / Oslava A-K", sub: "Všetky protokoly hotové, večer úplné voľno.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-06", label: "Ne", short: "6", month: "Dec", title: "Nedeľa 6. 12.",
+    focus: "Natrénovať príklady nasucho + skompletizovať podklady na pondelok",
+    tasks: [
+      { id: "T31", time: "10:00 - 12:00", type: "flex", tag: "TEÓRIA 2.0h", title: "[HPV-08] Teória a vzorce na písomku L", sub: "Dirichlet vs Neumann, Darcy, Re, rovnice kontinuity.", done: false },
+      { id: "T32", time: "13:00 - 17:00", type: "flex", tag: "GENERÁLKA 4.0h", title: "[HPV-09] Príklady A, B, C, F, I nasucho", sub: "Len papier a kalkulačka (bez PC).", done: false },
+      { id: "T33", time: "17:00 - 19:00", type: "buffer", tag: "BUFFER / TLAČ", title: "[BUFFER-03] Kompletizácia A-K a HT", sub: "Skontrolovať všetky súbory na USB/tlač na zajtra.", done: false },
+      { id: "T34", time: "19:30 - 22:30", type: "buffer", tag: "FM27 / SPÁNOK", title: "Ľahký večer a skorý spánok", sub: "Zajtra je hlavný deň semestra.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-07", label: "Po", short: "7", month: "Dec", title: "Pondelok 7. 12.",
+    focus: "DEŇ ZÚČTOVANIA: Získať zápočty z HPV aj Hydrotechniky!",
+    tasks: [
+      { id: "T35", time: "14:00 - 16:00", type: "fix", tag: "MUST HPV", title: "ZÁPOČTOVÁ PÍSOMKA L + odovzdanie A-K", sub: "Učebňa Z427.", done: false },
+      { id: "T36", time: "16:00 - 18:00", type: "fix", tag: "MUST HT", title: "[HT-02] Odovzdanie Hydrotechniky -> Zápočet", sub: "Hneď po HPV.", done: false },
+      { id: "T37", time: "19:00 - 21:30", type: "flex", tag: "OPT VŠVHK", title: "Prebehnutie 4 prednášok VŠVHK (2.5h)", sub: "Len ak máš energiu na zajtrajší 1/3 predtermín.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-08", label: "Ut", short: "8", month: "Dec", title: "Utorok 8. 12.",
+    focus: "Zápočet VŠVHK + rozbehnúť 3 výstupy do OSA",
+    tasks: [
+      { id: "T38", time: "08:00 - 10:00", type: "fix", tag: "FIX + OPT", title: "Zápočet VŠVHK + 1/3 Predtermín", sub: "Hydropedológia (4 prednášky).", done: false },
+      { id: "T39", time: "12:00 - 16:00", type: "flex", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce", sub: "Štandardný utorkový blok.", done: false },
+      { id: "T40", time: "17:00 - 21:00", type: "flex", tag: "OSA 4.0h", title: "[OSA-01] + časť [OSA-02]", sub: "Prvé dva výstupy do Operačnej analýzy.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-09", label: "St", short: "9", month: "Dec", title: "Streda 9. 12.",
+    focus: "Doraziť OSA výstupy (Balneo cviko už máš voľné!)",
+    tasks: [
+      { id: "T41", time: "10:00 - 13:30", type: "flex", tag: "OSA 3.5h", title: "Dokončenie [OSA-02] + [OSA-03]", sub: "Všetky 3 výstupy do OSA hotové!", done: false },
+      { id: "T42", time: "15:00 - 21:00", type: "buffer", tag: "VOĽNO / FM27", title: "Voľné poobedie a večer", sub: "Frajerka / FM27.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-10", label: "Št", short: "10", month: "Dec", title: "Štvrtok 10. 12.",
+    focus: "Odovzdať OSA -> VŠETKY ZÁPOČTY HOTOVÉ",
+    tasks: [
+      { id: "T43", time: "09:00 - 11:00", type: "fix", tag: "MUST OSA", title: "Cviko OSA -> Odovzdanie 3 výstupov", sub: "Posledný zápočet v semestri!", done: false },
+      { id: "T44", time: "11:30 - 16:30", type: "flex", tag: "PRÁCA 5.0h", title: "Práca - Prípojky obce", sub: "Štandardný blok.", done: false }
+    ]
+  },
+  {
+    date: "2026-12-11", label: "Pi", short: "11", month: "Dec", title: "Piatok 11. 12.",
+    focus: "Koniec semestrálneho šprintu -> návrat k tréningu!",
+    tasks: [
+      { id: "T45", time: "12:00 - 16:00", type: "flex", tag: "PRÁCA 4.0h", title: "Práca - Prípojky obce", sub: "Pokojné piatkové tempo.", done: false },
+      { id: "T46", time: "17:00 - 19:00", type: "buffer", tag: "GYM / STAMINA", title: "Prvý tréning (Stamina + Conditioning)", sub: "Zápočty vybavené, začína zimná príprava!", done: false }
+    ]
+  }
+];
+
+// Migrate data from v1 if exists, else use DEFAULT_PLAN
+function loadInitialData() {
+  const v2 = localStorage.getItem('hpv_cockpit_v2');
+  if (v2) return JSON.parse(v2);
+  const v1 = localStorage.getItem('hpv_cockpit_v1');
+  if (v1) {
+    try {
+      const old = JSON.parse(v1);
+      // Map done states by task ID
+      const doneMap = {};
+      old.forEach(d => d.tasks.forEach(t => { if (t.done) doneMap[t.id] = true; }));
+      DEFAULT_PLAN.forEach(d => d.tasks.forEach(t => { if (doneMap[t.id]) t.done = true; }));
+    } catch(e) {}
+  }
+  return DEFAULT_PLAN;
+}
+
+let planData = loadInitialData();
+let selectedIdx = 0;
+let currentView = 'list'; // 'list' | 'schedule'
+
+// Auto-select today
+const now = new Date();
+const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const foundToday = planData.findIndex(d => d.date === todayStr);
+if (foundToday !== -1) selectedIdx = foundToday;
+
+function save() {
+  localStorage.setItem('hpv_cockpit_v2', JSON.stringify(planData));
+  render();
+}
+
+function toggleTask(e, dayIdx, taskIdx) {
+  e.stopPropagation();
+  planData[dayIdx].tasks[taskIdx].done = !planData[dayIdx].tasks[taskIdx].done;
+  save();
+}
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById('btnViewList').classList.toggle('active', v === 'list');
+  document.getElementById('btnViewSchedule').classList.toggle('active', v === 'schedule');
+  render();
+}
+
+function render() {
+  const day = planData[selectedIdx];
+
+  // 1. Top Bento Widgets
+  document.getElementById('wDow').innerHTML = `${day.label} <span>${day.month}</span>`;
+  document.getElementById('wDayNum').innerText = day.short;
+  
+  // Dynamic deadline hint
+  if (selectedIdx <= 4) {
+    document.getElementById('wNextDeadline').innerText = "Vlna 1: MAT + BAL (2. 12.)";
+  } else if (selectedIdx <= 9) {
+    document.getElementById('wNextDeadline').innerText = "Vlna 2: HPV + HT (7. 12.)";
+  } else {
+    document.getElementById('wNextDeadline').innerText = "Vlna 3: OSA (10. 12.)";
+  }
+
+  // Dot-matrix progress (28 dots representing sprint completion)
+  let total = 0, done = 0;
+  planData.forEach(d => d.tasks.forEach(t => { total++; if (t.done) done++; }));
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('wPct').innerText = `${pct}%`;
+  document.getElementById('wCountFoot').innerText = `${done} / ${total} blokov`;
+
+  const matrixDots = 28;
+  const filledCount = Math.round((pct / 100) * matrixDots);
+  let matrixHtml = '';
+  for (let i = 0; i < matrixDots; i++) {
+    matrixHtml += `<div class="m-dot ${i < filledCount ? 'filled' : ''}"></div>`;
+  }
+  document.getElementById('dotMatrix').innerHTML = matrixHtml;
+
+  // 2. 2-Week Calendar Grid
+  const dows = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+  // Reorder planData into standard Mon-Sun 2-week grid (or show exact days aligned to Mon-Sun)
+  // Notice Nov 28, 2026 is Saturday! So Week 1 starts with 5 empty/prev slots (Mo 23 - Fr 27) or we align by weekday
+  let calHtml = dows.map(w => `<div class="cal-dow">${w}</div>`).join('');
+  // Nov 23..27 placeholders
+  const prevDays = [23, 24, 25, 26, 27];
+  prevDays.forEach(pd => {
+    calHtml += `<div class="cal-cell" style="opacity:0.25; pointer-events:none;"><div class="cal-num">${pd}</div><div class="cal-indicator"></div></div>`;
+  });
+  planData.forEach((d, idx) => {
+    const hasPending = d.tasks.some(t => !t.done);
+    const allDone = d.tasks.length > 0 && !hasPending;
+    const isToday = d.date === todayStr;
+    const isActive = idx === selectedIdx;
+    calHtml += `
+      <div class="cal-cell ${isActive ? 'active' : ''} ${isToday ? 'today' : ''} ${hasPending ? 'has-pending' : ''} ${allDone ? 'all-done' : ''}" onclick="selectDay(${idx})">
+        <div class="cal-num">${d.short}</div>
+        <div class="cal-indicator"></div>
+      </div>
+    `;
+  });
+  // Dec 12..13 placeholders to complete 3rd row cleanly
+  [12, 13].forEach(nd => {
+    calHtml += `<div class="cal-cell" style="opacity:0.25; pointer-events:none;"><div class="cal-num">${nd}</div><div class="cal-indicator"></div></div>`;
+  });
+  document.getElementById('calGrid').innerHTML = calHtml;
+  document.getElementById('calActiveLabel').innerText = day.title;
+
+  // 3. Focus Strip
+  document.getElementById('focusStrip').innerHTML = `<span>🎯</span> <div><strong>Fokus dňa:</strong> ${day.focus}</div>`;
+
+  // 4. Main View (List vs Schedule)
+  const container = document.getElementById('viewContainer');
+  if (currentView === 'list') {
+    if (day.tasks.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--ink-secondary); font-size:0.88rem;">Žiadne bloky na tento deň. Ťukni na <strong>+ Blok</strong>.</div>`;
+    } else {
+      container.innerHTML = `<div class="task-list">` + day.tasks.map((t, ti) => {
+        const typeClass = t.type === 'fix' ? 'type-fix' : (t.type === 'buffer' ? 'type-buffer' : '');
+        return `
+          <div class="task-card ${typeClass} ${t.done ? 'done' : ''}" onclick="openTaskEditor(${ti})">
+            <div class="check-btn" onclick="toggleTask(event, ${selectedIdx}, ${ti})">✓</div>
+            <div class="t-content">
+              <div class="t-top">
+                <span class="t-time">${t.time}</span>
+                <span class="t-pill">${t.tag}</span>
+              </div>
+              <div class="t-title">${t.title}</div>
+              ${t.sub ? `<div class="t-sub">${t.sub}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+  } else {
+    renderScheduleView(container, day);
+  }
+
+  // 5. Quick Notes Preview
+  const savedNote = localStorage.getItem('hpv_quick_notes') || '';
+  document.getElementById('notesPreview').innerText = savedNote.trim() ? savedNote.split('
+')[0].slice(0, 32) + '...' : 'Brain dump pred spaním...';
+}
+
+function parseTimeRange(timeStr) {
+  // Extracts start and end in decimal hours, e.g. "18:30 - 21:30" -> [18.5, 21.5]
+  const matches = timeStr.match(/(\d{1,2}):(\d{2})/g);
+  if (!matches || matches.length === 0) return [9, 10.5];
+  const toDec = s => {
+    const [h, m] = s.split(':').map(Number);
+    return h + m / 60;
+  };
+  const start = toDec(matches[0]);
+  const end = matches.length > 1 ? toDec(matches[1]) : Math.min(24, start + 1.5);
+  return [Math.max(7, start), Math.min(24, Math.max(start + 0.6, end))];
+}
+
+function renderScheduleView(container, day) {
+  // 07:00 to 24:00 -> 17 hours * 50px = 850px
+  let hoursHtml = '';
+  for (let h = 7; h <= 23; h++) {
+    const top = (h - 7) * 50;
+    hoursHtml += `<div class="hour-row" style="top:${top}px"><span class="hour-label">${String(h).padStart(2,'0')}:00</span></div>`;
+  }
+
+  // Current time line if viewing today
+  let nowLineHtml = '';
+  if (day.date === todayStr) {
+    const curDec = now.getHours() + now.getMinutes() / 60;
+    if (curDec >= 7 && curDec <= 24) {
+      const nowTop = (curDec - 7) * 50;
+      nowLineHtml = `<div class="now-line" style="top:${nowTop}px"></div>`;
+    }
+  }
+
+  const blocksHtml = day.tasks.map((t, ti) => {
+    const [s, e] = parseTimeRange(t.time);
+    const top = (s - 7) * 50 + 1;
+    const height = Math.max(26, (e - s) * 50 - 2);
+    const typeClass = t.type === 'fix' ? 'type-fix' : (t.type === 'buffer' ? 'type-buffer' : '');
+    return `
+      <div class="tl-block ${typeClass} ${t.done ? 'done' : ''}" style="top:${top}px; height:${height}px;" onclick="openTaskEditor(${ti})">
+        <div class="tl-block-title">${t.done ? '✓ ' : ''}${t.title}</div>
+        ${height >= 36 ? `<div class="tl-block-time">${t.time} • ${t.tag}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="timeline-wrap">
+      <div class="timeline-grid">
+        ${hoursHtml}
+        ${nowLineHtml}
+        ${blocksHtml}
+      </div>
+    </div>
+  `;
+}
+
+function selectDay(idx) {
+  selectedIdx = idx;
+  render();
+}
+
+/* Task Editor (CRUD + Move Day) */
+function openTaskEditor(taskIdx) {
+  const daySelect = document.getElementById('inpDay');
+  daySelect.innerHTML = planData.map((d, i) => `<option value="${i}">${d.title}</option>`).join('');
+  daySelect.value = selectedIdx;
+
+  document.getElementById('editDayIdx').value = selectedIdx;
+  document.getElementById('editTaskIdx').value = taskIdx !== null ? taskIdx : -1;
+
+  if (taskIdx !== null) {
+    const t = planData[selectedIdx].tasks[taskIdx];
+    document.getElementById('editorTitle').innerText = 'Upraviť / Presunúť blok';
+    document.getElementById('inpTitle').value = t.title;
+    document.getElementById('inpType').value = t.type || 'flex';
+    document.getElementById('inpTime').value = t.time;
+    document.getElementById('inpTag').value = t.tag;
+    document.getElementById('inpSub').value = t.sub || '';
+    document.getElementById('btnDeleteTask').style.display = 'block';
+  } else {
+    document.getElementById('editorTitle').innerText = 'Pridať nový blok';
+    document.getElementById('inpTitle').value = '';
+    document.getElementById('inpType').value = 'flex';
+    document.getElementById('inpTime').value = '18:00 - 19:30';
+    document.getElementById('inpTag').value = 'FLEX 1.5h';
+    document.getElementById('inpSub').value = '';
+    document.getElementById('btnDeleteTask').style.display = 'none';
+  }
+  document.getElementById('taskSheet').classList.add('open');
+}
+
+function saveTaskEdit() {
+  const origDay = parseInt(document.getElementById('editDayIdx').value, 10);
+  const taskIdx = parseInt(document.getElementById('editTaskIdx').value, 10);
+  const targetDay = parseInt(document.getElementById('inpDay').value, 10);
+
+  const title = document.getElementById('inpTitle').value.trim();
+  if (!title) { alert('Zadaj názov úlohy.'); return; }
+
+  const updatedObj = {
+    id: taskIdx >= 0 ? planData[origDay].tasks[taskIdx].id : 'U' + Date.now().toString().slice(-4),
+    time: document.getElementById('inpTime').value.trim() || '12:00 - 13:00',
+    type: document.getElementById('inpType').value,
+    tag: document.getElementById('inpTag').value.trim() || 'BLOK',
+    title: title,
+    sub: document.getElementById('inpSub').value.trim(),
+    done: taskIdx >= 0 ? planData[origDay].tasks[taskIdx].done : false
+  };
+
+  if (taskIdx >= 0) {
+    if (origDay === targetDay) {
+      planData[origDay].tasks[taskIdx] = updatedObj;
+    } else {
+      // Move to another day!
+      planData[origDay].tasks.splice(taskIdx, 1);
+      planData[targetDay].tasks.push(updatedObj);
+      selectedIdx = targetDay;
+      showToast(`Presunuté na ${planData[targetDay].title}`);
+    }
+  } else {
+    planData[targetDay].tasks.push(updatedObj);
+    selectedIdx = targetDay;
+    showToast('Nový blok pridaný!');
+  }
+
+  // Sort day tasks by start time
+  planData[selectedIdx].tasks.sort((a, b) => parseTimeRange(a.time)[0] - parseTimeRange(b.time)[0]);
+  closeSheets();
+  save();
+}
+
+function deleteTask() {
+  const origDay = parseInt(document.getElementById('editDayIdx').value, 10);
+  const taskIdx = parseInt(document.getElementById('editTaskIdx').value, 10);
+  if (taskIdx >= 0) {
+    planData[origDay].tasks.splice(taskIdx, 1);
+    closeSheets();
+    save();
+    showToast('Blok zmazaný');
+  }
+}
+
+/* Quick Notes */
+function openNotesSheet() {
+  document.getElementById('notesTextarea').value = localStorage.getItem('hpv_quick_notes') || '';
+  document.getElementById('notesSheet').classList.add('open');
+}
+function saveNotes() {
+  localStorage.setItem('hpv_quick_notes', document.getElementById('notesTextarea').value);
+  closeSheets();
+  render();
+  showToast('Poznámka uložená');
+}
+
+/* AI Sync */
+function openAiModal(mode) {
+  const ta = document.getElementById('aiTextarea');
+  const btn = document.getElementById('aiActionBtn');
+  if (mode === 'export') {
+    const summary = planData.map(d => {
+      const items = d.tasks.map(t => `  - [${t.done ? 'x' : ' '}] (${t.time}) ${t.title}`).join('
+');
+      return `${d.title}:
+${items}`;
+    }).join('
+
+');
+    document.getElementById('aiSheetTitle').innerText = '📤 Stav pre AI';
+    document.getElementById('aiSheetDesc').innerText = 'Skopíruj toto a pošli do Plánovacieho chatu:';
+    ta.value = summary;
+    btn.innerText = 'Kopírovať stav';
+    btn.onclick = () => {
+      ta.select();
+      document.execCommand('copy');
+      closeSheets();
+      showToast('Skopírované do schránky!');
+    };
+  } else {
+    document.getElementById('aiSheetTitle').innerText = '📥 Vložiť update od AI';
+    document.getElementById('aiSheetDesc').innerText = 'Vlož nový JSON plán z chatu:';
+    ta.value = '';
+    btn.innerText = 'Aktualizovať plán';
+    btn.onclick = () => {
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (Array.isArray(parsed)) {
+          planData = parsed;
+          closeSheets();
+          save();
+          showToast('Plán aktualizovaný!');
+        } else alert('Neplatný JSON formát.');
+      } catch(e) { alert('Chyba pri čítaní JSON kódu.'); }
+    };
+  }
+  document.getElementById('aiSheet').classList.add('open');
+}
+
+function closeSheets() {
+  document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+render();
+</script>
+</body>
+</html>
